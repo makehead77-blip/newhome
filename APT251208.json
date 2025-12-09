@@ -1,0 +1,97 @@
+{
+  "categories": [
+    {
+      "id": "miwwu6m3t3nvwsr485a",
+      "name": "주방",
+      "items": [
+        {
+          "id": "miwwukmvpcyfh240kt",
+          "name": "김치냉장고_삼성전자 비스포크",
+          "price": 1229000,
+          "link": "https://www.coupang.com/vp/products/7448098889?itemId=19383381147&vendorItemId=86483777397&src=1042501&spec=10304968&addtag=400&ctag=7448098889&lptag=I19383381147&itime=20251208174906&pageType=PRODUCT&pageValue=7448098889&wPcid=17398603418127092865109&wRef=search.naver.com&wTime=20251208174906&redirect=landing&mcid=354f05fd1aa54bc6aae6c96b5eac8475&n_ad_group=grp-a001-02-000000035885811&n_ad=nad-a001-02-000000389712357&n_rank=1&n_media=27758&n_query=%ED%82%A4%EC%B9%9C%ED%95%8F%EB%B9%84%EC%8A%A4%ED%8F%AC%ED%81%AC%EA%B9%80%EC%B9%98%EB%83%89%EC%9E%A5%EA%B3%A0"
+        },
+        {
+          "id": "miwwz10cyg33wzvr0od",
+          "name": "정수기_삼성전자 비스포크",
+          "price": 899000,
+          "link": "https://www.coupang.com/vp/products/8255253192?itemId=23772630307&vendorItemId=90796890956&src=1032001&spec=10305199&addtag=400&ctag=8255253192&lptag=I23772630307&itime=20251208175122&pageType=PRODUCT&pageValue=8255253192&wPcid=17398603418127092865109&wRef=cr.shopping.naver.com&wTime=20251208175122&redirect=landing&mcid=c335e69c99a649548bbf1b5a7357bccc&n_keyword=&n_ad_group=&n_ad=&n_rank=&n_keyword_id=&n_media=&n_campaign_type=&n_query="
+        }
+      ]
+    },
+    {
+      "id": "miwxo58fb9jy461wwum",
+      "name": "생활",
+      "items": [
+        {
+          "id": "miwxqq4e6qhbrxib8br",
+          "name": "로봇청소기_삼성전자 비스포크",
+          "price": 839000,
+          "link": "https://www.coupang.com/vp/products/7989878589?itemId=22212808590&vendorItemId=89258830163&pickType=COU_PICK&sourceType=srp_product_ads&clickEventId=458b2000-d416-11f0-82a9-01bbd1685638&korePlacement=15&koreSubPlacement=1&clickEventId=458b2000-d416-11f0-82a9-01bbd1685638&korePlacement=15&koreSubPlacement=1&traceId=miwxqcqr"
+        }
+      ]
+    },
+    {
+      "id": "miwxr4zz768zcmlcrkv",
+      "name": "부대비용",
+      "items": [
+        {
+          "id": "miwxrjo5akr7fhdhfun",
+          "name": "입주청소",
+          "price": 400000,
+          "link": ""
+        },
+        {
+          "id": "miwxudbv46mw4ynd0zv",
+          "name": "이사비용",
+          "price": 2500000,
+          "link": ""
+        }
+      ]
+    },
+    {
+      "id": "miwxt6of0un9qm70laq",
+      "name": "세금",
+      "items": [
+        {
+          "id": "miwxtb78x9tw46fz5ii",
+          "name": "취득세",
+          "price": 4340050,
+          "link": ""
+        },
+        {
+          "id": "miwxtkoub6wyok2kzgo",
+          "name": "지방교육세",
+          "price": 434005,
+          "link": ""
+        }
+      ]
+    },
+    {
+      "id": "miwxuo49ozocuznrvda",
+      "name": "인테리어",
+      "items": [
+        {
+          "id": "miwxuz24y22j97bb8p",
+          "name": "시공",
+          "price": 50000000,
+          "link": ""
+        }
+      ]
+    },
+    {
+      "id": "miwxv81kwgxbkx0zby",
+      "name": "안방",
+      "items": []
+    },
+    {
+      "id": "miwxvc87mcq4sr5n8r",
+      "name": "은재방",
+      "items": []
+    },
+    {
+      "id": "miwxvejt8zo2kl6eyjs",
+      "name": "서재",
+      "items": []
+    }
+  ]
+}

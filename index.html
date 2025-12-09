@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>입주 체크리스트 | Move-in Checklist</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-area">
+                    <i class="fa-solid fa-house-chimney logo-icon"></i>
+                    <h1>입주 체크리스트</h1>
+                </div>
+                <div class="header-controls">
+                    <button id="resetBtn" class="btn btn-ghost" title="전체 초기화">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard / Summary Section -->
+        <section class="dashboard">
+            <div class="summary-card">
+                <h2>총 예상 비용</h2>
+                <div class="total-amount-wrapper">
+                    <span class="currency">₩</span>
+                    <span id="grandTotal">0</span>
+                </div>
+                <p class="subtitle">모든 카테고리 합계</p>
+                <div id="categoryBreakdown" class="category-breakdown">
+                    <!-- Dynamic Breakdown -->
+                </div>
+            </div>
+
+            <div class="action-card">
+                <button id="addCategoryBtn" class="btn btn-primary btn-large">
+                    <i class="fa-solid fa-plus"></i> 카테고리 추가
+                </button>
+            </div>
+        </section>
+
+        <!-- Main Content: Category List -->
+        <main id="categoryList" class="category-grid">
+            <!-- Dynamic Category Cards will be inserted here -->
+            <div class="empty-state" style="display: none;">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <p>아직 등록된 카테고리가 없습니다.<br>새로운 카테고리를 추가해보세요.</p>
+            </div>
+        </main>
+
+        <!-- Modals -->
+
+        <!-- Add Category Modal -->
+        <div id="categoryModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>카테고리 추가</h3>
+                    <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="categoryNameInput">카테고리 이름</label>
+                        <input type="text" id="categoryNameInput" placeholder="예: 거실 가구, 주방 가전" autocomplete="off">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-ghost close-modal-btn">취소</button>
+                    <button id="saveCategoryBtn" class="btn btn-primary">확인</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Item Modal -->
+        <div id="itemModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>품목 추가</h3>
+                    <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="currentItemCategoryId">
+                    <div class="form-group">
+                        <label for="itemNameInput">품목명</label>
+                        <input type="text" id="itemNameInput" placeholder="예: 4인용 소파" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="itemPriceInput">예상 가격 (원)</label>
+                        <input type="number" id="itemPriceInput" placeholder="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="itemLinkInput">구매 링크 (URL)</label>
+                        <input type="url" id="itemLinkInput" placeholder="https://..." autocomplete="off">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-ghost close-modal-btn">취소</button>
+                    <button id="saveItemBtn" class="btn btn-primary">추가하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>
