@@ -248,14 +248,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Firebase Sync ---
 
-    function initializeRealtimeSync() {
+    function loadData() {
         if (!db) {
             console.warn("DB is not initialized. Sync will be disabled.");
             return;
         }
 
         // Subscribe to the collection
-        const q = query(collection(db, 'user-data'), orderBy('createdAt', 'asc'));
+        // Note: Removed orderBy temporarily to prevent 'Missing Index' errors until index is created.
+        const q = query(collection(db, 'user-data'));
 
         onSnapshot(q, (snapshot) => {
             const categories = [];
@@ -265,11 +266,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     ...doc.data()
                 });
             });
+
+            // Sort client-side for now to ensure order without index
+            categories.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
             console.log("Realtime update received:", categories);
             appState.categories = categories;
             render();
         }, (error) => {
             console.error("Error getting snapshot: ", error);
+            // Alert the user if it's likely a permission/index issue
+            if (error.code === 'permission-denied') {
+                alert("데이터 읽기 실패: 권한이 없습니다. Firestore 보안 규칙을 확인해주세요.");
+            } else if (error.code === 'failed-precondition') {
+                alert("데이터 읽기 실패: 쿼리 인덱스가 필요할 수 있습니다. 콘솔을 확인해주세요.");
+            } else {
+                console.warn("데이터 로드 중 오류 발생:", error.message);
+            }
         });
     }
 
@@ -428,6 +441,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Start Realtime Sync
-    initializeRealtimeSync();
+    // Start Realtime Sync (Data Load)
+    loadData();
 });
