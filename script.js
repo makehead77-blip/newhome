@@ -1,5 +1,14 @@
 import { db } from './firebase-config.js';
-import { doc, setDoc, getDoc, onSnapshot } from "firebase/firestore";
+import {
+    collection,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    doc,
+    onSnapshot,
+    query,
+    orderBy
+} from "firebase/firestore";
 
 document.addEventListener('DOMContentLoaded', () => {
     // --- State Management ---
@@ -100,9 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Controls
     resetBtn.addEventListener('click', () => {
         if (confirm('모든 데이터가 삭제됩니다. 계속하시겠습니까?')) {
-            appState.categories = [];
-            saveState();
-            // Render is handled by onSnapshot
+            deleteAllCategories();
         }
     });
 
@@ -120,79 +127,117 @@ document.addEventListener('DOMContentLoaded', () => {
         return Date.now().toString(36) + Math.random().toString(36).substr(2);
     }
 
-    function addCategory(name) {
+    // --- Firestore Operations ---
+
+    async function addCategory(name) {
         // Check for duplicates
         if (appState.categories.some(cat => cat.name === name)) {
             alert('이미 존재하는 카테고리 이름입니다.');
             return;
         }
 
-        const newCategory = {
-            id: generateId(),
-            name: name,
-            items: []
-        };
-        appState.categories.push(newCategory);
-        saveState();
+        try {
+            await addDoc(collection(db, 'user-data'), {
+                name: name,
+                items: [],
+                createdAt: Date.now()
+            });
+        } catch (e) {
+            console.error("Error adding category: ", e);
+            alert("카테고리 추가 중 오류가 발생했습니다.");
+        }
     }
 
-    function updateCategory(id, newName) {
+    async function updateCategory(id, newName) {
         // Check for duplicates (excluding self)
         if (appState.categories.some(cat => cat.name === newName && cat.id !== id)) {
             alert('이미 존재하는 카테고리 이름입니다.');
             return;
         }
 
-        const category = appState.categories.find(cat => cat.id === id);
-        if (category) {
-            category.name = newName;
-            saveState();
+        try {
+            const categoryRef = doc(db, 'user-data', id);
+            await updateDoc(categoryRef, { name: newName });
+        } catch (e) {
+            console.error("Error updating category: ", e);
         }
     }
 
-    function deleteCategory(id) {
+    async function deleteCategory(id) {
         if (confirm('이 카테고리와 모든 품목을 삭제하시겠습니까?')) {
-            appState.categories = appState.categories.filter(cat => cat.id !== id);
-            saveState();
-        }
-    }
-
-    function addItem(categoryId, item) {
-        const category = appState.categories.find(cat => cat.id === categoryId);
-        if (category) {
-            category.items.push({
-                id: generateId(),
-                ...item
-            });
-            saveState();
-        }
-    }
-
-    function updateItem(categoryId, itemId, newItemData) {
-        const category = appState.categories.find(cat => cat.id === categoryId);
-        if (category) {
-            const itemIndex = category.items.findIndex(item => item.id === itemId);
-            if (itemIndex > -1) {
-                category.items[itemIndex] = { ...category.items[itemIndex], ...newItemData };
-                saveState();
+            try {
+                await deleteDoc(doc(db, 'user-data', id));
+            } catch (e) {
+                console.error("Error deleting category: ", e);
             }
         }
     }
 
-    function deleteItem(categoryId, itemId) {
+    async function deleteAllCategories() {
+        // Note: For large collections, rely on a backend function or use batching.
+        // For this simple app, we iterate and delete.
+        appState.categories.forEach(async (cat) => {
+            try {
+                await deleteDoc(doc(db, 'user-data', cat.id));
+            } catch (e) {
+                console.error("Error deleting doc: ", e);
+            }
+        });
+    }
+
+    async function addItem(categoryId, item) {
         const category = appState.categories.find(cat => cat.id === categoryId);
         if (category) {
-            category.items = category.items.filter(item => item.id !== itemId);
-            saveState();
+            const newItems = [...(category.items || []), { id: generateId(), ...item }];
+            try {
+                const categoryRef = doc(db, 'user-data', categoryId);
+                await updateDoc(categoryRef, { items: newItems });
+            } catch (e) {
+                console.error("Error adding item: ", e);
+            }
+        }
+    }
+
+    async function updateItem(categoryId, itemId, newItemData) {
+        const category = appState.categories.find(cat => cat.id === categoryId);
+        if (category) {
+            const newItems = category.items.map(item => {
+                if (item.id === itemId) {
+                    return { ...item, ...newItemData };
+                }
+                return item;
+            });
+
+            try {
+                const categoryRef = doc(db, 'user-data', categoryId);
+                await updateDoc(categoryRef, { items: newItems });
+            } catch (e) {
+                console.error("Error updating item: ", e);
+            }
+        }
+    }
+
+    async function deleteItem(categoryId, itemId) {
+        const category = appState.categories.find(cat => cat.id === categoryId);
+        if (category) {
+            const newItems = category.items.filter(item => item.id !== itemId);
+            try {
+                const categoryRef = doc(db, 'user-data', categoryId);
+                await updateDoc(categoryRef, { items: newItems });
+            } catch (e) {
+                console.error("Error deleting item: ", e);
+            }
         }
     }
 
     function calculateTotal() {
         let total = 0;
         appState.categories.forEach(cat => {
-            cat.items.forEach(item => {
-                total += item.price;
-            });
+            if (cat.items) {
+                cat.items.forEach(item => {
+                    total += item.price;
+                });
+            }
         });
         return total;
     }
@@ -202,60 +247,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Firebase Sync ---
-    // --- Firebase Sync ---
-    const DOC_ID = 'checklist-data'; // Fixed ID for single-document sync
-    let docRef = null;
-
-    if (db) {
-        try {
-            docRef = doc(db, 'user-data', 'latest');
-        } catch (e) {
-            console.error("Failed to create docRef:", e);
-        }
-    } else {
-        console.warn("DB is not initialized. Sync will be disabled.");
-        // Optional: Show a UI banner
-        const banner = document.createElement('div');
-        banner.style.cssText = 'background: #fee2e2; color: #b91c1c; padding: 10px; text-align: center; position: fixed; top: 0; left: 0; right: 0; z-index: 9999;';
-        banner.textContent = 'Firebase 설정 오류: firebase-config.js에 API 키를 입력해주세요.';
-        document.body.prepend(banner);
-    }
-
-    async function saveState() {
-        if (!db || !docRef) {
-            console.error("Firebase DB or DocRef not initialized");
-            return;
-        }
-        try {
-            await setDoc(docRef, appState);
-        } catch (e) {
-            console.error('Error writing document: ', e);
-            alert('저장에 실패했습니다. 인터넷 연결을 확인해주세요.');
-        }
-    }
 
     function initializeRealtimeSync() {
-        if (!db || !docRef) {
-            console.error("Firebase DB or DocRef not initialized");
+        if (!db) {
+            console.warn("DB is not initialized. Sync will be disabled.");
             return;
         }
-        // Use onSnapshot for real-time updates (which covers "load on start" and "sync")
-        onSnapshot(docRef, (doc) => {
-            if (doc.exists()) {
-                const data = doc.data();
-                console.log("Current data: ", data);
-                if (data.categories) {
-                    appState = data;
-                    render();
-                }
-            } else {
-                console.log("No such document!");
-                // Optional: Initialize empty if needed, or just let it be handled by default empty state
-            }
+
+        // Subscribe to the collection
+        const q = query(collection(db, 'user-data'), orderBy('createdAt', 'asc'));
+
+        onSnapshot(q, (snapshot) => {
+            const categories = [];
+            snapshot.forEach((doc) => {
+                categories.push({
+                    id: doc.id,
+                    ...doc.data()
+                });
+            });
+            console.log("Realtime update received:", categories);
+            appState.categories = categories;
+            render();
+        }, (error) => {
+            console.error("Error getting snapshot: ", error);
         });
     }
-
-
 
     // --- Rendering ---
 
@@ -265,10 +281,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Render Empty State
         if (!appState.categories || appState.categories.length === 0) {
-            categoryList.appendChild(emptyState);
-            emptyState.style.display = 'block';
+            if (emptyState) {
+                categoryList.appendChild(emptyState);
+                emptyState.style.display = 'block';
+            }
         } else {
-            emptyState.style.display = 'none';
+            if (emptyState) emptyState.style.display = 'none';
         }
 
         // Render Categories
