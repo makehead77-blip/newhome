@@ -1,5 +1,5 @@
 import { db } from './firebase-config.js';
-import { doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { doc, setDoc, getDoc, onSnapshot } from "firebase/firestore";
 
 document.addEventListener('DOMContentLoaded', () => {
     // --- State Management ---
@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (db) {
         try {
-            docRef = doc(db, 'checklists', DOC_ID);
+            docRef = doc(db, 'user-data', 'latest');
         } catch (e) {
             console.error("Failed to create docRef:", e);
         }
@@ -239,16 +239,18 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error("Firebase DB or DocRef not initialized");
             return;
         }
+        // Use onSnapshot for real-time updates (which covers "load on start" and "sync")
         onSnapshot(docRef, (doc) => {
             if (doc.exists()) {
                 const data = doc.data();
-                // Merge or replace appState
-                appState = data;
-                render();
+                console.log("Current data: ", data);
+                if (data.categories) {
+                    appState = data;
+                    render();
+                }
             } else {
-                // If doc doesn't exist yet, we can initialize it or leave it empty
-                // For now, if empty, we just render the empty state
-                render();
+                console.log("No such document!");
+                // Optional: Initialize empty if needed, or just let it be handled by default empty state
             }
         });
     }
